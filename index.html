@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="sk">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Knižný klub nášho skautského zboru: knihy, ktoré sme čítali, naše dojmy a tipy na ďalšie čítanie."
+    />
+    <meta name="theme-color" content="#f6f3eb" />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <title>Knižný kompas — zborový čitateľský klub</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="#" aria-label="Knižný kompas – úvod">
+        <span class="brand-mark" aria-hidden="true">✳</span>
+        <span class="brand-copy">
+          <strong>Knižný kompas</strong>
+          <small>čitateľský klub skautského zboru</small>
+        </span>
+      </a>
+      <nav class="main-nav" aria-label="Hlavná navigácia">
+        <a href="#precitane">Prečítané</a>
+        <a href="#tipy">Tipy na čítanie</a>
+        <a class="nav-cta" href="#o-klube">O našom klube <span aria-hidden="true">↗</span></a>
+        <button class="nav-cta auth-button" id="auth-button" type="button">Prihlásiť sa</button>
+      </nav>
+    </header>
+    <div class="app-status" id="app-status" role="status" aria-live="polite" hidden></div>
+
+    <main>
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="eyebrow-dot"></span> Čítame spolu, rastieme spolu</p>
+          <h1 id="hero-title">Každá kniha je<br />nová <em>výprava.</em></h1>
+          <p class="hero-description">
+            Zápisník nášho skautského čitateľského klubu. Pozri sa, čo nám
+            pristálo na nočnom stolíku, čo nás zaujalo a kam sa vydáme nabudúce.
+          </p>
+          <a class="button button-dark" href="#precitane">Preskúmať náš čitateľský denník <span aria-hidden="true">↓</span></a>
+          <p class="sample-note">Momentálne sú tu ukážkové knihy a hodnotenia.</p>
+        </div>
+        <div class="hero-art" aria-label="Ilustrácia kníh a kompasu">
+          <div class="sun-disc"></div>
+          <span class="spark spark-one" aria-hidden="true">✳</span>
+          <span class="spark spark-two" aria-hidden="true">✦</span>
+          <div class="book book-back"><span>WILD<br />PLACES</span></div>
+          <div class="book book-middle"><span>THE<br />LONG WAY</span></div>
+          <div class="book book-front"><span>READ<br />WANDER<br />REPEAT</span></div>
+          <div class="compass" aria-hidden="true"><span>✦</span></div>
+          <span class="art-caption">Zvedni kotvy.<br />Otoč stranu.</span>
+        </div>
+        <div class="hero-bottom">
+          <span>01 — ČÍTAME</span><span class="hero-rule"></span><span>02 — ZDIEĽAME</span><span class="hero-rule"></span><span>03 — OBJAVUJEME</span>
+        </div>
+      </section>
+
+      <section class="intro-strip" id="o-klube">
+        <div class="intro-label"><span>✳</span> NÁŠ ČITATEĽSKÝ DENNÍK</div>
+        <p>
+          Stretneme sa pri knihe, rozprávame sa o príbehoch a hľadáme inšpiráciu
+          na ďalšiu výpravu. <strong>Vitaj medzi nami.</strong>
+        </p>
+        <a href="#tipy" aria-label="Pozrieť tipy na čítanie">→</a>
+      </section>
+
+      <section class="reading-section section-wrap" id="precitane">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Naša knižná stopa</p>
+            <h2>Čo sme <em>prečítali</em></h2>
+          </div>
+          <p class="section-aside">Každá kniha zanechá stopu.<br />Tu sú tie naše.</p>
+        </div>
+        <div class="editor-tools">
+          <span id="member-status"></span>
+          <button class="button button-dark" id="add-book" type="button" hidden>Pridať knihu <span aria-hidden="true">＋</span></button>
+        </div>
+
+        <div class="library-toolbar">
+          <label class="search-box">
+            <span class="sr-only">Hľadať podľa názvu alebo autora</span>
+            <span class="search-icon" aria-hidden="true">⌕</span>
+            <input id="book-search" type="search" placeholder="Hľadať knihu alebo autora…" autocomplete="off" />
+          </label>
+          <div class="filter-group" role="group" aria-label="Filtrovať knihy podľa žánru">
+            <button class="filter-button active" type="button" data-filter="all" aria-pressed="true">Všetky</button>
+            <button class="filter-button" type="button" data-filter="dobrodružstvo" aria-pressed="false">Dobrodružstvo</button>
+            <button class="filter-button" type="button" data-filter="fantasy" aria-pressed="false">Fantasy</button>
+            <button class="filter-button" type="button" data-filter="klasika" aria-pressed="false">Klasika</button>
+          </div>
+        </div>
+
+        <div class="book-grid" id="book-grid" aria-live="polite"></div>
+        <p class="empty-state" id="empty-state" hidden>Nenašli sme žiadnu knihu. Skús upraviť hľadanie alebo filter.</p>
+        <div class="library-footer">
+          <span id="book-count"></span>
+          <span class="sample-note">Ukážkové záznamy — nahraďte ich vašimi knihami.</span>
+        </div>
+      </section>
+
+      <section class="quote-band">
+        <span class="quote-mark" aria-hidden="true">“</span>
+        <blockquote>„Knihy sú lietadlá, vlaky a cesty. Sú cieľom aj cestou.“</blockquote>
+        <span class="quote-credit">— ANNA QUINDLEN</span>
+      </section>
+
+      <section class="wishlist-section section-wrap" id="tipy">
+        <div class="wishlist-heading">
+          <div>
+            <p class="eyebrow"><span class="eyebrow-dot"></span> Ďalšia zastávka</p>
+            <h2>Čo si dáme <em>nabudúce?</em></h2>
+            <p class="wishlist-subtitle">Máš tip na knihu? Pridaj ho na našu čitateľskú mapu.</p>
+          </div>
+          <button class="button button-outline" id="open-suggestion" type="button">Navrhnúť knihu <span aria-hidden="true">＋</span></button>
+        </div>
+        <div class="suggestion-list" id="suggestion-list"></div>
+        <p class="local-note">Návrhy a hlasy sa ukladajú len v tomto prehliadači.</p>
+      </section>
+
+      <section class="join-banner">
+        <div class="join-star" aria-hidden="true">✳</div>
+        <div>
+          <p class="eyebrow">Dobré príbehy sú ešte lepšie spolu</p>
+          <h2>Vezmi si knihu.<br /><em>Pridaj sa k nám.</em></h2>
+        </div>
+        <p class="join-copy">Toto je miesto na zdieľanie toho, čo čítame. Logo aj skutočné klubové príbehy doplníme čoskoro.</p>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <a class="brand footer-brand" href="#">
+        <span class="brand-mark" aria-hidden="true">✳</span>
+        <span class="brand-copy"><strong>Knižný kompas</strong><small>čítame spolu</small></span>
+      </a>
+      <span>Vytvorené s láskou ku knihám a skautingu.</span>
+      <a href="#hero-title">Späť na začiatok ↑</a>
+    </footer>
+
+    <dialog class="suggestion-dialog" id="suggestion-dialog" aria-labelledby="dialog-title">
+      <form id="suggestion-form" method="dialog">
+        <button class="dialog-close" type="button" id="close-suggestion" aria-label="Zavrieť">×</button>
+        <p class="eyebrow">Pridaj svoj tip</p>
+        <h2 id="dialog-title">Čo si <em>prečítame?</em></h2>
+        <label for="suggestion-title">Názov knihy</label>
+        <input id="suggestion-title" name="title" maxlength="80" required placeholder="Napríklad: Meno vetra" />
+        <label for="suggestion-author">Autor <span>(nepovinné)</span></label>
+        <input id="suggestion-author" name="author" maxlength="60" placeholder="Meno autora" />
+        <label for="suggestion-reason">Prečo ju odporúčaš? <span>(nepovinné)</span></label>
+        <textarea id="suggestion-reason" name="reason" maxlength="180" rows="3" placeholder="Čo by nás na nej mohlo baviť?"></textarea>
+        <button class="button button-dark dialog-submit" type="submit">Pridať na mapu <span aria-hidden="true">→</span></button>
+      </form>
+    </dialog>
+
+    <dialog class="suggestion-dialog" id="login-dialog" aria-labelledby="login-title">
+      <form id="login-form">
+        <button class="dialog-close" type="button" id="close-login" aria-label="Zavrieť">×</button>
+        <p class="eyebrow">Členovia klubu</p>
+        <h2 id="login-title">Prihlásiť sa <em>do klubu</em></h2>
+        <p class="dialog-help">Pošleme ti e-mailom bezpečný prihlasovací odkaz. Úpravy môžu robiť len členovia s oprávnením.</p>
+        <label for="login-email">E-mail</label>
+        <input id="login-email" name="email" type="email" autocomplete="email" required placeholder="ty@priklad.sk" />
+        <button class="button button-dark dialog-submit" type="submit">Poslať prihlasovací odkaz <span aria-hidden="true">→</span></button>
+        <p class="dialog-feedback" id="login-feedback" role="status"></p>
+      </form>
+    </dialog>
+
+    <dialog class="suggestion-dialog" id="book-form-dialog" aria-labelledby="book-form-title">
+      <form id="book-form">
+        <button class="dialog-close" type="button" id="close-book-form" aria-label="Zavrieť">×</button>
+        <p class="eyebrow">Čitateľský denník</p>
+        <h2 id="book-form-title">Pridať <em>prečítanú knihu</em></h2>
+        <label for="new-book-title">Názov knihy</label>
+        <input id="new-book-title" name="title" maxlength="120" required />
+        <label for="new-book-author">Autor</label>
+        <input id="new-book-author" name="author" maxlength="100" required />
+        <label for="new-book-genre">Žáner</label>
+        <select id="new-book-genre" name="genre" required>
+          <option value="dobrodružstvo">Dobrodružstvo</option>
+          <option value="fantasy">Fantasy</option>
+          <option value="klasika">Klasika</option>
+          <option value="iné">Iné</option>
+        </select>
+        <label for="new-book-date">Dátum dočítania <span>(nepovinné)</span></label>
+        <input id="new-book-date" name="read_on" type="date" />
+        <label for="new-book-notes">Poznámka klubu <span>(nepovinné)</span></label>
+        <textarea id="new-book-notes" name="club_notes" maxlength="1000" rows="3" placeholder="Čo nám z knihy utkvelo v pamäti?"></textarea>
+        <p class="dialog-feedback" id="book-feedback" role="status"></p>
+        <button class="button button-dark dialog-submit" type="submit">Uložiť knihu <span aria-hidden="true">→</span></button>
+      </form>
+    </dialog>
+
+    <dialog class="book-dialog" id="book-dialog" aria-labelledby="book-dialog-title">
+      <button class="dialog-close" type="button" id="close-book" aria-label="Zavrieť">×</button>
+      <div id="book-dialog-content"></div>
+    </dialog>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase-config.js"></script>
+  </body>
+</html>
