@@ -432,7 +432,7 @@ loginForm.addEventListener("submit", async (event) => {
   try {
     const { error } = await supabaseClient.auth.signInWithOtp({
       email,
-      options: { emailRedirectTo: window.location.href.split("#")[0], shouldCreateUser: false },
+      options: { emailRedirectTo: window.location.href.split("#")[0], shouldCreateUser: true },
     });
     feedback.textContent = error
       ? `Prihlasovací odkaz sa nepodarilo poslať: ${error.message}`
