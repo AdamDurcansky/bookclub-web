@@ -1,6 +1,6 @@
 # Knižný kompas
 
-Responzívna stránka v slovenčine pre čitateľský klub skautského zboru. Verejnosť môže prezerať knihy, poznámky a priemerné hodnotenia; členovia s oprávnením sa prihlasujú e-mailovým odkazom a môžu pridávať knihy aj svoje hodnotenia. Priemer sa automaticky počíta zo všetkých členských hodnotení.
+Responzívna stránka v slovenčine pre čitateľský klub skautského zboru. Verejnosť môže prezerať knihy, poznámky a priemerné hodnotenia na škále 1–10; členovia s oprávnením sa prihlasujú e-mailovým odkazom a môžu pridávať a upravovať knihy aj svoje hodnotenia. Priemer sa automaticky počíta zo všetkých členských hodnotení a zobrazuje sa iba súhrnne.
 
 ## Spustenie ukážky
 
@@ -8,7 +8,7 @@ Stránka funguje aj bez backendu v ukážkovom režime. Na spustenie cez lokáln
 
 ## Zapnutie zdieľanej databázy a prihlasovania
 
-1. Vytvorte Supabase projekt a v jeho SQL Editore spustite `supabase/schema.sql`.
+1. Vytvorte Supabase projekt a v jeho SQL Editore spustite `supabase/schema.sql`. Ak už bola staršia verzia schémy spustená, spustite aktualizovaný súbor znova; upraví existujúcu tabuľku hodnotení na škálu 1–10 a pridá polia pre historický klubový priemer a obálku knihy.
 2. V Supabase Auth povoľte e-mailové prihlasovanie. V URL Configuration pridajte adresu stránky (aj lokálnu adresu pri testovaní) medzi povolené redirect URLs.
 3. V Auth pozvite alebo vytvorte účty pre členov, ktorým chcete povoliť prihlásenie.
 4. V Supabase SQL Editore udeľte práva len vybraným e-mailom:
@@ -28,7 +28,9 @@ Stránka funguje aj bez backendu v ukážkovom režime. Na spustenie cez lokáln
 
 - Ukážkové knihy a tipy v `app.js` treba nahradiť skutočným obsahom klubu; po pripojení Supabase sa knihy načítavajú z databázy.
 - Hodnotenie každého člena sa ukladá samostatne; ten istý člen môže svoje hodnotenie upraviť. Priemer aj počet hodnotení sa prepočítajú zo zdieľaných záznamov.
-- Poznámky k hodnoteniam sú verejne čitateľné a nezobrazujú e-mail autora.
+- Historické skupinové priemery možno importovať cez `supabase/import-discord-books.sql`; ukladajú sa oddelene od osobných hlasov a zobrazujú sa ako klubový priemer.
+- Pri pridávaní knihy alebo úprave existujúcej knihy možno nájsť a potvrdiť obálku cez Google Books; jej URL a ISBN sa ukladajú v databáze. Ak vyhľadávanie nič nenájde, knihu možno uložiť aj bez obálky.
+- Individuálne známky ani hodnotiace poznámky sa vo verejnom zobrazení neukazujú, iba súhrnný priemer.
 - Návrhy kníh a hlasy v sekcii „Čo si dáme nabudúce?“ sa zatiaľ ukladajú iba v danom prehliadači.
 - Logo je zatiaľ typografický zástupný symbol; možno ho vymeniť po dodaní návrhu.
 

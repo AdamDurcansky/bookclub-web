@@ -183,6 +183,13 @@
         <input id="new-book-title" name="title" maxlength="120" required />
         <label for="new-book-author">Autor</label>
         <input id="new-book-author" name="author" maxlength="100" required />
+        <div class="cover-search">
+          <button class="button button-outline" id="search-book-covers" type="button">Vyhľadať obálku</button>
+          <p class="dialog-feedback" id="cover-search-status" role="status" aria-live="polite"></p>
+          <div class="cover-search-results" id="cover-search-results"></div>
+          <input id="book-cover-url" name="cover_url" type="hidden" />
+          <input id="book-isbn" name="isbn" type="hidden" />
+        </div>
         <label for="new-book-genre">Žáner</label>
         <select id="new-book-genre" name="genre" required>
           <option value="dobrodružstvo">Dobrodružstvo</option>
@@ -195,7 +202,7 @@
         <label for="new-book-notes">Poznámka klubu <span>(nepovinné)</span></label>
         <textarea id="new-book-notes" name="club_notes" maxlength="1000" rows="3" placeholder="Čo nám z knihy utkvelo v pamäti?"></textarea>
         <p class="dialog-feedback" id="book-feedback" role="status"></p>
-        <button class="button button-dark dialog-submit" type="submit">Uložiť knihu <span aria-hidden="true">→</span></button>
+        <button class="button button-dark dialog-submit" id="book-submit" type="submit">Uložiť knihu <span aria-hidden="true">→</span></button>
       </form>
     </dialog>
 
