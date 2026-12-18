@@ -166,11 +166,29 @@
         <button class="dialog-close" type="button" id="close-login" aria-label="Zavrieť">×</button>
         <p class="eyebrow">Členovia klubu</p>
         <h2 id="login-title">Prihlásiť sa <em>do klubu</em></h2>
-        <p class="dialog-help">Pošleme ti e-mailom bezpečný prihlasovací odkaz. Úpravy môžu robiť len členovia s oprávnením.</p>
+        <p class="dialog-help">Prihlás sa e-mailom a heslom. Úpravy môžu robiť len členovia s oprávnením.</p>
         <label for="login-email">E-mail</label>
         <input id="login-email" name="email" type="email" autocomplete="email" required placeholder="ty@priklad.sk" />
-        <button class="button button-dark dialog-submit" type="submit">Poslať prihlasovací odkaz <span aria-hidden="true">→</span></button>
+        <label for="login-password">Heslo</label>
+        <input id="login-password" name="password" type="password" autocomplete="current-password" required />
+        <button class="button button-dark dialog-submit" type="submit">Prihlásiť sa <span aria-hidden="true">→</span></button>
+        <button class="text-button" id="forgot-password" type="button">Zabudol/-la som heslo alebo ho nastavujem prvýkrát</button>
         <p class="dialog-feedback" id="login-feedback" role="status"></p>
+      </form>
+    </dialog>
+
+    <dialog class="suggestion-dialog" id="password-dialog" aria-labelledby="password-title">
+      <form id="password-form">
+        <button class="dialog-close" type="button" id="close-password" aria-label="Zavrieť">×</button>
+        <p class="eyebrow">Zabezpečenie účtu</p>
+        <h2 id="password-title">Nastaviť <em>nové heslo</em></h2>
+        <p class="dialog-help">Zadaj nové heslo, ktoré budeš používať pri ďalších prihláseniach.</p>
+        <label for="new-password">Nové heslo</label>
+        <input id="new-password" name="password" type="password" autocomplete="new-password" minlength="8" required />
+        <label for="confirm-password">Zopakuj nové heslo</label>
+        <input id="confirm-password" name="confirm_password" type="password" autocomplete="new-password" minlength="8" required />
+        <button class="button button-dark dialog-submit" type="submit">Uložiť heslo <span aria-hidden="true">→</span></button>
+        <p class="dialog-feedback" id="password-feedback" role="status"></p>
       </form>
     </dialog>
 

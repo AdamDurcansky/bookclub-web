@@ -10,7 +10,7 @@ Stránka funguje aj bez backendu v ukážkovom režime. Na spustenie cez lokáln
 
 1. Vytvorte Supabase projekt a v jeho SQL Editore spustite `supabase/schema.sql`. Ak už bola staršia verzia schémy spustená, spustite aktualizovaný súbor znova; upraví existujúcu tabuľku hodnotení na škálu 1–10 a pridá polia pre historický klubový priemer a obálku knihy.
 2. V Supabase Auth povoľte e-mailové prihlasovanie. V URL Configuration pridajte adresu stránky (aj lokálnu adresu pri testovaní) medzi povolené redirect URLs.
-3. V Auth pozvite alebo vytvorte účty pre členov, ktorým chcete povoliť prihlásenie.
+3. V Auth pozvite alebo vytvorte účty pre členov, ktorým chcete povoliť prihlásenie. Prihlasujú sa e-mailom a heslom; ak účet doteraz používal prihlasovací odkaz, cez „Zabudol/-la som heslo alebo ho nastavujem prvýkrát“ si nastaví heslo jednorazovo.
 4. V Supabase SQL Editore udeľte práva len vybraným e-mailom:
 
    ```sql

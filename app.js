@@ -95,6 +95,8 @@ const suggestionDialog = document.querySelector("#suggestion-dialog");
 const suggestionForm = document.querySelector("#suggestion-form");
 const loginDialog = document.querySelector("#login-dialog");
 const loginForm = document.querySelector("#login-form");
+const passwordDialog = document.querySelector("#password-dialog");
+const passwordForm = document.querySelector("#password-form");
 const bookFormDialog = document.querySelector("#book-form-dialog");
 const bookForm = document.querySelector("#book-form");
 const bookFormTitle = document.querySelector("#book-form-title");
@@ -475,7 +477,9 @@ authButton.addEventListener("click", async () => {
     }
     return;
   }
-  document.querySelector("#login-feedback").textContent = "";
+  const feedback = document.querySelector("#login-feedback");
+  feedback.classList.remove("error");
+  feedback.textContent = "";
   loginDialog.showModal();
 });
 
@@ -484,21 +488,84 @@ loginDialog.addEventListener("click", (event) => {
   if (event.target === loginDialog) loginDialog.close();
 });
 
+document.querySelector("#forgot-password").addEventListener("click", async () => {
+  const feedback = document.querySelector("#login-feedback");
+  const email = loginForm.elements.email.value.trim().toLocaleLowerCase("en-US");
+  if (!email) {
+    loginForm.elements.email.focus();
+    feedback.classList.add("error");
+    feedback.textContent = "Najprv zadaj svoj e-mail.";
+    return;
+  }
+
+  feedback.classList.remove("error");
+  feedback.textContent = "Posielam odkaz na nastavenie hesla…";
+  try {
+    const { error } = await supabaseClient.auth.resetPasswordForEmail(email, {
+      redirectTo: window.location.href.split("#")[0],
+    });
+    feedback.classList.toggle("error", Boolean(error));
+    feedback.textContent = error
+      ? `Odkaz na nastavenie hesla sa nepodarilo poslať: ${error.message}`
+      : "Ak je e-mail registrovaný, poslali sme naň odkaz na nastavenie hesla. Po otvorení odkazu si zvolíš heslo.";
+  } catch (error) {
+    feedback.classList.add("error");
+    feedback.textContent = `Odkaz na nastavenie hesla sa nepodarilo poslať: ${error.message}`;
+  }
+});
+
 loginForm.addEventListener("submit", async (event) => {
   event.preventDefault();
   if (!supabaseClient || !loginForm.reportValidity()) return;
   const feedback = document.querySelector("#login-feedback");
-  const email = new FormData(loginForm).get("email").trim().toLocaleLowerCase("en-US");
+  const formData = new FormData(loginForm);
+  const email = formData.get("email").trim().toLocaleLowerCase("en-US");
+  const password = formData.get("password");
   try {
-    const { error } = await supabaseClient.auth.signInWithOtp({
-      email,
-      options: { emailRedirectTo: window.location.href.split("#")[0], shouldCreateUser: false },
-    });
+    const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
+    feedback.classList.toggle("error", Boolean(error));
     feedback.textContent = error
-      ? `Prihlasovací odkaz sa nepodarilo poslať: ${error.message}`
-      : "Prihlasovací odkaz sme poslali na tvoj e-mail. Po otvorení odkazu sa vráť na túto stránku.";
+      ? "Prihlásenie sa nepodarilo. Skontroluj e-mail a heslo, prípadne si nastav nové heslo."
+      : "Prihlásenie úspešné.";
+    if (!error) {
+      loginForm.reset();
+      loginDialog.close();
+    }
   } catch (error) {
-    feedback.textContent = `Prihlasovací odkaz sa nepodarilo poslať: ${error.message}`;
+    feedback.classList.add("error");
+    feedback.textContent = `Prihlásenie sa nepodarilo: ${error.message}`;
+  }
+});
+
+document.querySelector("#close-password").addEventListener("click", () => passwordDialog.close());
+passwordDialog.addEventListener("click", (event) => {
+  if (event.target === passwordDialog) passwordDialog.close();
+});
+
+passwordForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  if (!supabaseClient || !passwordForm.reportValidity()) return;
+  const feedback = document.querySelector("#password-feedback");
+  const formData = new FormData(passwordForm);
+  const password = formData.get("password");
+  if (password !== formData.get("confirm_password")) {
+    feedback.classList.add("error");
+    feedback.textContent = "Zadané heslá sa nezhodujú.";
+    return;
+  }
+
+  feedback.classList.remove("error");
+  feedback.textContent = "Ukladám nové heslo…";
+  try {
+    const { error } = await supabaseClient.auth.updateUser({ password });
+    if (error) throw new Error(error.message);
+    passwordForm.reset();
+    passwordDialog.close();
+    loginDialog.close();
+    setStatus("Heslo je nastavené. Nabudúce sa prihlás e-mailom a heslom.");
+  } catch (error) {
+    feedback.classList.add("error");
+    feedback.textContent = `Heslo sa nepodarilo uložiť: ${error.message}`;
   }
 });
 
@@ -689,6 +756,31 @@ async function initialize() {
 
   liveMode = true;
   setStatus("Pripájam sa k databáze klubu…");
+  supabaseClient.auth.onAuthStateChange((event, session) => {
+    if (event === "INITIAL_SESSION") return;
+    window.setTimeout(() => {
+      void (async () => {
+        try {
+          await updateSession(session);
+          await loadLiveBooks();
+          if (event === "PASSWORD_RECOVERY") {
+            passwordForm.reset();
+            document.querySelector("#password-feedback").textContent = "";
+            if (!passwordDialog.open) passwordDialog.showModal();
+          } else if (session?.user && isEditor) {
+            setStatus("Prihlásený člen môže pridávať a upravovať knihy aj hodnotenia.");
+          } else if (session?.user) {
+            setStatus("Prihlásený účet zatiaľ nemá práva na úpravy.");
+          } else {
+            setStatus("Verejný náhľad — prihlás sa ako oprávnený člen a pridávaj knihy či hodnotenia.");
+          }
+        } catch (error) {
+          setStatus(error.message, true);
+        }
+      })();
+    }, 0);
+  });
+
   try {
     const { data, error } = await supabaseClient.auth.getSession();
     if (error) throw new Error(`Prihlásenie sa nepodarilo načítať: ${error.message}`);
@@ -706,26 +798,6 @@ async function initialize() {
     renderBooks();
     setStatus(error.message, true);
   }
-
-  supabaseClient.auth.onAuthStateChange((_event, session) => {
-    window.setTimeout(() => {
-      void (async () => {
-      try {
-        await updateSession(session);
-        await loadLiveBooks();
-        if (session?.user && isEditor) {
-          setStatus("Prihlásený člen môže pridávať a upravovať knihy aj hodnotenia.");
-        } else if (session?.user) {
-          setStatus("Prihlásený účet zatiaľ nemá práva na úpravy.");
-        } else {
-          setStatus("Verejný náhľad — prihlás sa ako oprávnený člen a pridávaj knihy či hodnotenia.");
-        }
-      } catch (error) {
-        setStatus(error.message, true);
-      }
-      })();
-    }, 0);
-  });
 
   renderSuggestions();
 }
