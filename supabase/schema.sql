@@ -2,10 +2,13 @@ create extension if not exists pgcrypto;
 
 create table if not exists public.club_members (
   email text primary key,
-  role text not null check (role in ('editor', 'admin')),
+  role text not null default 'editor' check (role in ('editor', 'admin')),
   created_at timestamptz not null default now(),
   constraint club_members_email_lowercase check (email = lower(email))
 );
+
+alter table public.club_members
+  alter column role set default 'editor';
 
 create table if not exists public.books (
   id uuid primary key default gen_random_uuid(),
